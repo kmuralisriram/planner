@@ -676,7 +676,7 @@ input[data-in="rem"][type=checkbox],#dlg label.row>input[type=checkbox]{width:24
 :root[data-design="liquid"] .heat .hc.today{outline-color:var(--lq-a2)}
 
 /* ---- navigation: soft bar, gooey tangerine indicator ---- */
-:root[data-design="liquid"] .bottom-nav{background:rgba(230,235,230,.97);border-top:0;box-shadow:0 -10px 28px -8px rgba(140,156,140,.45),inset 0 1px 0 rgba(255,255,255,.9);border-radius:28px 28px 0 0;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-design="liquid"] .bottom-nav{background:#E6EBE6;border-top:0;box-shadow:0 -10px 28px -8px rgba(140,156,140,.45),inset 0 1px 0 rgba(255,255,255,.9);border-radius:28px 28px 0 0;-webkit-backdrop-filter:none;backdrop-filter:none}
 :root[data-design="liquid"] .nav-btn{position:relative;z-index:1;color:var(--lq-muted)}
 :root[data-design="liquid"] .nav-btn[aria-current="page"]{color:var(--lq-ink);font-weight:800}
 :root[data-design="liquid"] .nav-btn[aria-current="page"] .nav-pill{background:transparent;color:var(--lq-on)}
@@ -4061,11 +4061,17 @@ CARD_NAMES.grocery = "Grocery list";
 TODAY_CARDS.grocery = function () {
   const open = state.grocery.filter(g => !g.done), inCart = state.grocery.length - open.length, show = open.slice(0, 8);
   const row = g => `<li><button class="check hit" role="checkbox" aria-checked="false" data-a="gro-toggle" data-id="${esc(g.id)}" data-fk="tg-${esc(g.id)}" aria-label="${esc(g.text)}">${icon("check")}</button><span class="txt">${esc(g.text)}${g.qty ? ` <span class="muted small">· ${esc(g.qty)}</span>` : ""}</span></li>`;
-  return `<section class="card gro-card" aria-labelledby="h-grocery">${cardHead("grocery", "cart", "Grocery", `<button class="btn sm ghost" data-a="go" data-screen="grocery">Full list</button>`)}
+  const min = groMin() && open.length > 2;
+  const tog = open.length > 2 ? `<button class="icon-btn sm" data-a="gro-min" aria-expanded="${!min}" aria-label="${min ? "Show grocery list" : "Minimize grocery list"}" data-tip="${min ? "Show list" : "Minimize"}">${icon(min ? "down" : "up")}</button>` : "";
+  return `<section class="card gro-card" aria-labelledby="h-grocery">${cardHead("grocery", "cart", "Grocery", `<button class="btn sm ghost" data-a="go" data-screen="grocery">Full list</button>${tog}`)}
     <form class="row" data-form="gro-add"><input type="text" name="text" maxlength="200" placeholder="Add an item" aria-label="Grocery item" required data-fk="gro-new"><button class="icon-btn bordered" type="submit" aria-label="Add grocery item">${icon("plus")}</button></form>
-    ${show.length ? `<ul class="list" style="margin-top:6px">${show.map(row).join("")}</ul>` : `<p class="small muted" style="margin-top:8px">Nothing to buy yet.</p>`}
-    ${open.length > show.length || inCart ? `<p class="tiny muted" style="margin-top:6px">${open.length > show.length ? (open.length - show.length) + " more to buy" : ""}${open.length > show.length && inCart ? " · " : ""}${inCart ? inCart + " in the cart" : ""}</p>` : ""}</section>`;
+    ${min ? `<ul class="list" style="margin-top:6px">${open.slice(0, 2).map(row).join("")}</ul>${open.length > 2 || inCart ? `<button class="link-btn" data-a="gro-min" style="margin-top:6px">${open.length > 2 ? (open.length - 2) + " more to buy" : ""}${open.length > 2 && inCart ? " · " : ""}${inCart ? inCart + " in the cart" : ""} · Show list</button>` : ""}` : show.length ? `<ul class="list" style="margin-top:6px">${show.map(row).join("")}</ul>` : `<p class="small muted" style="margin-top:8px">Nothing to buy yet.</p>`}
+    ${!min && (open.length > show.length || inCart) ? `<p class="tiny muted" style="margin-top:6px">${open.length > show.length ? (open.length - show.length) + " more to buy" : ""}${open.length > show.length && inCart ? " · " : ""}${inCart ? inCart + " in the cart" : ""}</p>` : ""}</section>`;
 };
+
+/* Minimized grocery card: a per-device view choice, kept out of the planner data. */
+function groMin() { try { return localStorage.getItem("planner.groceryMin") === "1"; } catch (e) { return false; } }
+X_A["gro-min"] = () => { try { localStorage.setItem("planner.groceryMin", groMin() ? "0" : "1"); } catch (e) {} render(); };
 
 /* ---- what "Reset entries" deletes ---- */
 function entryRows() {
